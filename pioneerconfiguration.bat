@@ -1,6 +1,21 @@
 @echo off
+
+:: Check for admin privileges
+net session >nul 2>&1
+if %errorlevel% neq 0 (
+    echo Requesting administrator privileges...
+    powershell -Command "Start-Process -FilePath '%~f0' -Verb RunAs"
+    exit /b
+)
+
 set "SCRIPT_DIR=%~dp0"
 set "SCRIPT_DIR=%SCRIPT_DIR:~0,-1%"
+
+echo create pioneersoftware folder on desktop
+
+rem $desktop = [Environment]::GetFolderPath("Desktop")
+rem Item -Path "$desktop\PioneerSoftware" -ItemType Directory -Force
+rem powershell -NoProfile -ExecutionPolicy Bypass -Command "New-Item -Path ([Environment]::GetFolderPath('Desktop')) -Name "PioneerSoftware" -ItemType "Directory" -Force"
 
 echo shortcut to gpioneer.exe
 set "TARGET=%SCRIPT_DIR%\gpioneer.exe"
@@ -35,3 +50,15 @@ PowerShell -Command "Set-ItemProperty -Path "HKLM:\SYSTEM\CurrentControlSet\Cont
 
 echo set current path to exclusiom
 PowerShell -Command "Add-MpPreference -ExclusionPath "%SCRIPT_DIR%""
+
+echo find serial number
+rem $Drive = "C:"
+
+rem Get-WmiObject -Query "ASSOCIATORS OF {Win32_LogicalDisk.DeviceID='$Drive'} WHERE AssocClass=Win32_LogicalDiskToPartition" | ForEach-Object {Get-WmiObject -Query "ASSOCIATORS OF {Win32_DiskPartition.DeviceID='$($_.DeviceID)'} WHERE AssocClass=Win32_DiskDriveToDiskPartition" } | Select-Object -ExpandProperty SerialNumber
+
+rem remove trailing spaces
+rem $Serial = Get-WmiObject -Query "ASSOCIATORS OF {Win32_LogicalDisk.DeviceID='$Drive'} WHERE AssocClass=Win32_LogicalDiskToPartition" | ForEach-Object {
+    Get-WmiObject -Query "ASSOCIATORS OF {Win32_DiskPartition.DeviceID='$($_.DeviceID)'} WHERE AssocClass=Win32_DiskDriveToDiskPartition"
+} | Select-Object -ExpandProperty SerialNumber
+
+rem if ($Serial) { $Serial.Trim() }
