@@ -1,2 +1,1 @@
-Mandi Core Files
 
